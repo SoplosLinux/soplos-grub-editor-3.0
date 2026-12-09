@@ -9,6 +9,7 @@
   import Sidebar from "./components/Sidebar.svelte";
   import AboutDialog from "./components/AboutDialog.svelte";
   import DialogHost from "./components/DialogHost.svelte";
+  import Hero from "./components/Hero.svelte";
   import NotesPanel from "./components/NotesPanel.svelte";
   import PendingBar from "./components/PendingBar.svelte";
   import JobBar from "./components/JobBar.svelte";
@@ -123,38 +124,25 @@
 
 <svelte:window on:keydown={handleKeydown} />
 
-<div class="h-screen bg-dark {$frameless && !$maximized ? 'window-card' : ''}">
+<div class="relative h-screen bg-dark {$frameless && !$maximized ? 'window-card' : ''}">
+{#if $frameless}
+  <div class="absolute right-2 top-[5px] z-40"><WindowControls /></div>
+{/if}
 <div class="flex h-full overflow-hidden">
   <Sidebar {tabs} {active} onSelect={select} {appVersion} />
 
   <div class="flex-1 flex flex-col overflow-hidden min-w-0">
-    {#if $frameless}
-      <div class="relative h-7 shrink-0" data-tauri-drag-region>
-        <div class="absolute right-2 top-[3px]"><WindowControls /></div>
-      </div>
-    {/if}
-    <div class="p-4 pb-0 shrink-0 {$frameless ? 'pt-0' : ''}" data-tauri-drag-region="deep">
-      <div
-        class="relative flex min-h-[100px] items-end gap-3 overflow-hidden rounded border border-border p-4"
-        style="background: linear-gradient(rgba(20, 20, 22, 0.25), rgba(20, 20, 22, 0.82)), url('/assets/hero/grub-editor-background.jpg'); background-size: cover; background-position: center;"
+    <Hero title={activeTab.title} description={activeTab.description} icon={activeTab.icon}>
+      <button
+        class="flex items-center gap-1.5 rounded-md border bg-black/45 px-[9px] py-1 text-[0.78rem] hover:bg-black/60 {$showNotes ? 'border-primary text-primary' : 'border-white/25 text-white'}"
+        aria-pressed={$showNotes}
+        title="{$_('shell.notes')} (Ctrl+I)"
+        on:click={() => showNotes.update((v) => !v)}
       >
-        <div class="min-w-0">
-          <p class="text-white font-semibold text-[0.95rem]">{activeTab.title}</p>
-          <p class="text-[0.75rem] text-white/85 mt-0.5">{activeTab.description}</p>
-        </div>
-        <div class="ml-auto flex shrink-0 flex-wrap gap-1.5">
-          <button
-            class="flex items-center gap-1.5 rounded-md border bg-black/45 px-[9px] py-1 text-[0.78rem] hover:bg-black/60 {$showNotes ? 'border-primary text-primary' : 'border-white/25 text-white'}"
-            aria-pressed={$showNotes}
-            title="{$_('shell.notes')} (Ctrl+I)"
-            on:click={() => showNotes.update((v) => !v)}
-          >
-            <Eye size={13} />
-            {$_("shell.notes")}
-          </button>
-        </div>
-      </div>
-    </div>
+        <Eye size={13} />
+        {$_("shell.notes")}
+      </button>
+    </Hero>
     <div id="main-scroll" class="content-scroll flex-1 overflow-y-auto p-7">
       {#if presence && !hasGrub}
         <div class="max-w-[520px] mx-auto mt-10 flex flex-col items-center text-center gap-3">
