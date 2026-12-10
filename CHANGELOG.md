@@ -2,6 +2,26 @@
 
 All notable changes to Soplos GRUB Editor are documented in this file.
 
+## [3.0.0-3] - 2026-12-10
+
+### Added
+
+- "Kernel video mode" selector next to the screen resolution
+  (`GRUB_GFXPAYLOAD_LINUX`): default, `keep` or `text`. A value set by hand is
+  kept.
+
+### Changed
+
+- The hero banner is lower.
+- The screenshot set has been updated.
+
+### Fixed
+
+- "Last installed kernel" started the highest entry by name, which with kernels
+  of different names is not necessarily the last one installed. The package now
+  installs `/etc/default/grub.d/soplos-grub-editor.cfg`, which puts that kernel
+  first each time the menu is generated.
+
 ## [3.0.0-2] - 2026-12-09
 
 ### Fixed

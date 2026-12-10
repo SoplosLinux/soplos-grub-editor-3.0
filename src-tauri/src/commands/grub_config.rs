@@ -19,6 +19,7 @@ pub const MANAGED_KEYS: &[&str] = &[
     "GRUB_TIMEOUT",
     "GRUB_TIMEOUT_STYLE",
     "GRUB_GFXMODE",
+    "GRUB_GFXPAYLOAD_LINUX",
     "GRUB_CMDLINE_LINUX_DEFAULT",
     "GRUB_DISABLE_RECOVERY",
     "GRUB_DISABLE_OS_PROBER",
@@ -107,7 +108,9 @@ pub fn validate_setting(key: &str, value: &str) -> Result<(), String> {
             matches!(value, "true" | "false" | "y" | "n" | "yes" | "no")
         }
         // A list of modes, each "auto", "keep" or WIDTHxHEIGHT[xDEPTH].
-        "GRUB_GFXMODE" => value.split([',', ';']).all(|mode| matches!(mode, "auto" | "keep") || (mode.starts_with(|c: char| c.is_ascii_digit()) && mode.contains('x') && mode.chars().all(|c| c.is_ascii_digit() || c == 'x'))),
+        // The payload of the kernel also accepts "text".
+        "GRUB_GFXPAYLOAD_LINUX" if value == "text" => true,
+        "GRUB_GFXMODE" | "GRUB_GFXPAYLOAD_LINUX" => value.split([',', ';']).all(|mode| matches!(mode, "auto" | "keep") || (mode.starts_with(|c: char| c.is_ascii_digit()) && mode.contains('x') && mode.chars().all(|c| c.is_ascii_digit() || c == 'x'))),
         "GRUB_THEME" | "GRUB_BACKGROUND" | "GRUB_FONT" => valid_path(value),
         "GRUB_COLOR_NORMAL" | "GRUB_COLOR_HIGHLIGHT" => valid_color_pair(value),
         _ => true,
@@ -623,6 +626,11 @@ mod tests {
         assert!(validate_setting("GRUB_GFXMODE", "1920x1080x32").is_ok());
         assert!(validate_setting("GRUB_GFXMODE", "1920x1080,").is_err());
         assert!(validate_setting("GRUB_GFXMODE", "x").is_err());
+        assert!(validate_setting("GRUB_GFXMODE", "text").is_err());
+        assert!(validate_setting("GRUB_GFXPAYLOAD_LINUX", "keep").is_ok());
+        assert!(validate_setting("GRUB_GFXPAYLOAD_LINUX", "text").is_ok());
+        assert!(validate_setting("GRUB_GFXPAYLOAD_LINUX", "1920x1080x32").is_ok());
+        assert!(validate_setting("GRUB_GFXPAYLOAD_LINUX", "text;rm").is_err());
         assert!(validate_setting("GRUB_THEME", "/boot/grub/themes/a/theme.txt").is_ok());
         assert!(validate_setting("GRUB_THEME", "/boot/grub/themes/../../etc").is_err());
         assert!(validate_setting("GRUB_THEME", "relative/theme.txt").is_err());

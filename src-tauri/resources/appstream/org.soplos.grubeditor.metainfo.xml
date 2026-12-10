@@ -166,6 +166,23 @@
   </developer>
 
   <releases>
+    <release version="3.0.0-3" date="2026-12-10">
+      <description>
+        <p>Kernel video mode selector, and Last installed kernel now starts the kernel installed most recently.</p>
+        <p xml:lang="es">Selector del modo de vídeo del kernel, y Último kernel instalado arranca ahora el instalado más recientemente.</p>
+        <p xml:lang="fr">Sélecteur du mode vidéo du noyau, et Dernier noyau installé démarre désormais le plus récemment installé.</p>
+        <p xml:lang="pt">Seletor do modo de vídeo do kernel, e Último kernel instalado arranca agora o instalado mais recentemente.</p>
+        <p xml:lang="de">Auswahl des Kernel-Videomodus, und Zuletzt installierter Kernel startet nun den zuletzt installierten.</p>
+        <p xml:lang="it">Selettore della modalità video del kernel, e Ultimo kernel installato avvia ora quello installato più di recente.</p>
+        <p xml:lang="ru">Выбор видеорежима ядра, а «Последнее установленное ядро» теперь загружает установленное последним.</p>
+        <p xml:lang="ro">Selector pentru modul video al kernelului, iar Ultimul kernel instalat pornește acum cel instalat cel mai recent.</p>
+        <ul>
+          <li>Added: kernel video mode selector (GRUB_GFXPAYLOAD_LINUX).</li>
+          <li>Changed: lower hero banner and updated screenshots.</li>
+          <li>Fixed: "Last installed kernel" starts the kernel installed most recently, whatever its name.</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.0.0-2" date="2026-12-09">
       <description>
         <p>Fixes the images that showed as black squares on real hardware.</p>

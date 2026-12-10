@@ -44,6 +44,11 @@
   // as "1920x1080,auto", for example): it stays selectable so applying never
   // replaces it with "auto" unasked.
   let extraResolution: string | null = null;
+  // GRUB_GFXPAYLOAD_LINUX; empty leaves the key out and GRUB decides.
+  const PAYLOADS = ["keep", "text"];
+  let payload = "";
+  // A value set by hand (a list of modes, for example) stays selectable.
+  let extraPayload: string | null = null;
   let cmdline = "";
   let showMenu = true;
   let detectOs = true;
@@ -84,6 +89,8 @@
     const mode = config.GRUB_GFXMODE ?? "auto";
     resolution = mode;
     extraResolution = RESOLUTIONS.includes(mode) ? null : mode;
+    payload = config.GRUB_GFXPAYLOAD_LINUX ?? "";
+    extraPayload = payload === "" || PAYLOADS.includes(payload) ? null : payload;
     cmdline = config.GRUB_CMDLINE_LINUX_DEFAULT ?? "";
     showMenu = (config.GRUB_TIMEOUT_STYLE ?? "menu") !== "hidden";
     recovery = (config.GRUB_DISABLE_RECOVERY ?? "false").toLowerCase() !== "true";
@@ -141,7 +148,8 @@
     const add = (key: string, value: string) => settings.push({ key, value });
 
     if (bootMode === "last_installed") {
-      // Entry 0 is the newest kernel, so this needs no extra key.
+      // Entry 0: resources/grub/soplos-grub-editor.cfg makes it the kernel
+      // installed last, so this needs no extra key.
       add("GRUB_DEFAULT", "0");
       add("GRUB_SAVEDEFAULT", "");
     } else if (bootMode === "last_booted") {
@@ -164,6 +172,7 @@
     const optional = (key: string, value: string, standard: string) => {
       if (key in config || value !== standard) add(key, value);
     };
+    optional("GRUB_GFXPAYLOAD_LINUX", payload, "");
     optional("GRUB_TIMEOUT_STYLE", showMenu ? "menu" : "hidden", "menu");
     optional("GRUB_DISABLE_RECOVERY", recovery ? "false" : "true", "false");
     optional("GRUB_DISABLE_OS_PROBER", detectOs ? "false" : "true", "true");
@@ -175,7 +184,7 @@
   // Nothing is written from this page. Any difference from what was read
   // from the disk waits as one pending change (replaced as the fields change,
   // dropped when they are back as they were), and the bar applies it.
-  const snapshot = () => JSON.stringify([bootMode, selectedEntry, timeout, resolution, cmdline, showMenu, detectOs, recovery, useUuid, disableSubmenu]);
+  const snapshot = () => JSON.stringify([bootMode, selectedEntry, timeout, resolution, payload, cmdline, showMenu, detectOs, recovery, useUuid, disableSubmenu]);
   let baseline = "";
 
   async function rebaseline() {
@@ -183,7 +192,7 @@
     baseline = snapshot();
   }
 
-  $: current = JSON.stringify([bootMode, selectedEntry, timeout, resolution, cmdline, showMenu, detectOs, recovery, useUuid, disableSubmenu]);
+  $: current = JSON.stringify([bootMode, selectedEntry, timeout, resolution, payload, cmdline, showMenu, detectOs, recovery, useUuid, disableSubmenu]);
   $: if (configLoaded && baseline) syncPending(current);
 
   function syncPending(now: string) {
@@ -247,7 +256,7 @@
         </div>
       {/if}
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label for="boot-timeout" class="block text-[0.82rem] font-medium text-text-bright mb-1.5">{$_("general.timeout")}</label>
           <input id="boot-timeout" type="number" min="0" max="60" class="{field} w-full" bind:value={timeout} />
@@ -255,7 +264,7 @@
         </div>
         <div>
           <label for="boot-resolution" class="block text-[0.82rem] font-medium text-text-bright mb-1.5">{$_("general.resolution")}</label>
-          <select id="boot-resolution" class={field} bind:value={resolution}>
+          <select id="boot-resolution" class="{field} w-full" bind:value={resolution}>
             {#if extraResolution !== null}
               <option value={extraResolution}>{extraResolution}</option>
             {/if}
@@ -264,6 +273,19 @@
             {/each}
           </select>
           <Hint text={$_("hints.resolution")} />
+        </div>
+        <div>
+          <label for="boot-payload" class="block text-[0.82rem] font-medium text-text-bright mb-1.5">{$_("general.payload")}</label>
+          <select id="boot-payload" class="{field} w-full" bind:value={payload}>
+            <option value="">{$_("general.payloadDefault")}</option>
+            {#if extraPayload !== null}
+              <option value={extraPayload}>{extraPayload}</option>
+            {/if}
+            {#each PAYLOADS as value}
+              <option {value}>{value}</option>
+            {/each}
+          </select>
+          <Hint text={$_("hints.payload")} />
         </div>
       </div>
 

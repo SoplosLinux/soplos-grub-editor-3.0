@@ -7,7 +7,7 @@
 </script>
 
 <div
-  class="shrink-0 px-7 pt-12 pb-5 min-h-[176px] flex items-end gap-4 border-b border-border"
+  class="shrink-0 px-7 pt-8 pb-4 min-h-[132px] flex items-end gap-4 border-b border-border"
   style="background-color: #141416;
     background-image:
       linear-gradient(to right, #141416 0%, transparent 18%, transparent 82%, #141416 100%),
